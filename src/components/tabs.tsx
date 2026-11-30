@@ -5,13 +5,13 @@ import { usePathname } from "next/navigation";
 export default function Tabs({ tabs }: { tabs: { label: string; href: string }[] }) {
   const path = usePathname();
   return (
-    <div className="mb-6 flex gap-1 border-b border-line">
+    <div className="mb-6 inline-flex gap-1 rounded-2xl border border-line bg-white/[.04] p-1">
       {tabs.map((t) => (
         <Link
           key={t.href}
           href={t.href}
-          className={`-mb-px border-b-2 px-4 py-2.5 text-sm font-medium transition ${
-            path.startsWith(t.href) ? "border-brand text-brand" : "border-transparent text-muted hover:text-ink"
+          className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
+            path.startsWith(t.href) ? "bg-brand/20 text-ink shadow-inner" : "text-muted hover:text-ink"
           }`}
         >
           {t.label}

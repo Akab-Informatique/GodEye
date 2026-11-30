@@ -14,13 +14,16 @@ export default function Nav({ modules, mobile }: { modules: M[]; mobile?: boolea
         const Icon = MODULES.find((x) => x.key === m.key)!.icon;
         const on = isActive(m);
         const cls = mobile
-          ? `whitespace-nowrap rounded-lg px-3 py-1.5 text-sm ${on ? "bg-indigo-600 text-white" : "text-slate-600"}`
-          : `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-              on ? "bg-gradient-to-r from-indigo-600 to-indigo-500 text-white shadow" : "hover:bg-white/10 hover:text-white"
+          ? `whitespace-nowrap rounded-lg px-3 py-1.5 text-sm ${on ? "bg-brand/20 text-ink" : "text-muted"}`
+          : `group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+              on ? "bg-brand/15 text-ink" : "text-muted hover:bg-white/5 hover:text-ink"
             }`;
         return (
           <Link key={m.key} href={m.href} className={cls}>
-            {!mobile && <Icon size={18} />}
+            {!mobile && on && (
+              <span className="absolute -left-4 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b from-brand to-cyan shadow-[0_0_14px_var(--brand)]" />
+            )}
+            {!mobile && <Icon size={18} className={on ? "text-cyan" : ""} />}
             {m.label}
           </Link>
         );

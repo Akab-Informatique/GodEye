@@ -16,7 +16,7 @@ function RoleForm({ role }: { role?: { id: string; name: string; description: st
       </div>
       <div className="overflow-x-auto rounded-xl border border-line">
         <table className="w-full">
-          <thead className="bg-slate-50/60">
+          <thead className="bg-white/[.03]">
             <tr>
               <th className="th">Module</th>
               {ACTIONS.map((a) => (
@@ -24,7 +24,7 @@ function RoleForm({ role }: { role?: { id: string; name: string; description: st
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-line">
+          <tbody className="divide-y divide-white/5">
             {MODULES.map((m) => (
               <tr key={m.key}>
                 <td className="td font-medium">{m.label}</td>
@@ -74,7 +74,7 @@ export default async function Roles() {
               {!r.system && r._count.users === 0 && (
                 <form action={deleteRole} className="mt-3">
                   <input type="hidden" name="id" value={r.id} />
-                  <button className="btn-ghost text-red-600">Delete role</button>
+                  <button className="btn-ghost text-red-400">Delete role</button>
                 </form>
               )}
             </div>

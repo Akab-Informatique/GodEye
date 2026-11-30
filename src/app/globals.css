@@ -1,44 +1,119 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #f6f7fb;
-  --card: #ffffff;
-  --ink: #0f172a;
-  --muted: #64748b;
-  --line: #e5e7ef;
-  --brand: #4f46e5;
+  --bg: #070a13;
+  --panel: rgba(255, 255, 255, 0.04);
+  --ink: #e8ecf6;
+  --muted: #8a93ab;
+  --line: rgba(255, 255, 255, 0.08);
+  --brand: #7c6cff;
+  --cyan: #22d3ee;
 }
 
 @theme inline {
   --color-bg: var(--bg);
-  --color-card: var(--card);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-brand: var(--brand);
+  --color-cyan: var(--cyan);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html {
+  color-scheme: dark;
 }
 
 body {
   background: var(--bg);
   color: var(--ink);
+  background-image:
+    radial-gradient(900px 500px at 85% -10%, rgba(124, 108, 255, 0.16), transparent 60%),
+    radial-gradient(700px 400px at -5% 110%, rgba(34, 211, 238, 0.1), transparent 60%);
+  background-attachment: fixed;
 }
 
+/* faint tech grid */
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+.card {
+  @apply rounded-2xl border border-line bg-[var(--panel)] backdrop-blur-xl;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.02) inset, 0 8px 30px -12px rgba(0, 0, 0, 0.6);
+}
+.glow {
+  position: relative;
+}
+.glow::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(124, 108, 255, 0.55), transparent 40%, rgba(34, 211, 238, 0.4));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
 .input {
-  @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15;
+  @apply w-full rounded-xl border border-line bg-white/5 px-3.5 py-2.5 text-sm text-ink placeholder-slate-500 outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/20;
+}
+.input option {
+  background: #0f1424;
 }
 .btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:brightness-110 active:scale-[.98] disabled:opacity-60;
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand to-cyan px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-brand/20 transition hover:brightness-110 active:scale-[.98] disabled:opacity-60;
 }
 .btn-ghost {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink transition hover:bg-slate-50;
-}
-.card {
-  @apply rounded-2xl border border-line bg-card shadow-sm;
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white/5 px-4 py-2.5 text-sm font-medium text-ink transition hover:bg-white/10;
 }
 .th {
-  @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted;
+  @apply px-4 py-3 text-left text-[11px] font-medium uppercase tracking-[.14em] text-muted;
 }
 .td {
   @apply px-4 py-3 text-sm;
+}
+.chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white/5 px-3 py-1 text-xs text-muted transition hover:text-ink;
+}
+.chip-on {
+  @apply border-brand/50 bg-brand/15 text-ink;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.fade-up {
+  animation: fadeUp 0.5s ease both;
+}
+@keyframes drift {
+  50% {
+    transform: translate(30px, 20px) scale(1.08);
+  }
+}
+.drift {
+  animation: drift 14s ease-in-out infinite;
+}
+
+::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
 }

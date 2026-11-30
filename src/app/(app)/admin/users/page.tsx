@@ -73,8 +73,8 @@ export default async function Users() {
                 <div className="text-sm text-muted">{u.email}</div>
               </div>
               <div className="flex items-center gap-2 text-xs">
-                <span className="rounded-full bg-indigo-50 px-2.5 py-1 font-medium text-indigo-700">{u.role.name}</span>
-                {!u.active && <span className="rounded-full bg-red-50 px-2.5 py-1 font-medium text-red-700">Disabled</span>}
+                <span className="rounded-full bg-brand/15 px-2.5 py-1 font-medium text-violet-300">{u.role.name}</span>
+                {!u.active && <span className="rounded-full bg-red-500/10 px-2.5 py-1 font-medium text-red-300">Disabled</span>}
               </div>
             </summary>
             <div className="mt-4 border-t border-line pt-4">

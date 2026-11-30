@@ -17,21 +17,21 @@ export default async function Sync() {
       </PageHeader>
       <div className="card overflow-x-auto">
         <table className="w-full">
-          <thead className="border-b border-line bg-slate-50/60">
+          <thead className="border-b border-line bg-white/[.03]">
             <tr>
               {["Entity", "Status", "Rows", "Started", "Message"].map((h) => (
                 <th key={h} className="th">{h}</th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-line">
+          <tbody className="divide-y divide-white/5">
             {runs.map((r) => (
               <tr key={r.id}>
                 <td className="td font-medium">{r.entity}</td>
                 <td className="td">{r.status}</td>
                 <td className="td">{r.fetched}</td>
                 <td className="td">{r.startedAt.toLocaleString()}</td>
-                <td className="td text-red-600">{r.message}</td>
+                <td className="td text-red-400">{r.message}</td>
               </tr>
             ))}
             {runs.length === 0 && (
