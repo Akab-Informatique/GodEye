@@ -25,6 +25,9 @@ class Jar {
       if (i > 0) this.m.set(part.slice(0, i).trim(), part.slice(i + 1).trim());
     }
   }
+  names() {
+    return this.m.keys();
+  }
   get size() {
     return this.m.size;
   }
@@ -32,6 +35,7 @@ class Jar {
 
 let jar: Jar | null = null;
 let loggedIn = false;
+let lastLogin = "";
 
 const form = (o: Record<string, string>) => new URLSearchParams(o).toString();
 
@@ -71,7 +75,21 @@ async function login() {
     "/Account/Login?ReturnUrl=%2FPSAWeb%2F",
     form({ Username: user, Password: pass, Schema: String(pick.ID) }),
   );
-  if (lr.status !== 302) throw new Error("PSA login failed (no redirect after sign-in)");
+  const loc = lr.headers.get("location") ?? "";
+  if (lr.status !== 302 || /Account\/Login|Error/i.test(loc)) {
+    throw new Error(`PSA login rejected (status ${lr.status}, redirect ${loc || "none"})`);
+  }
+  // PSA hands the session over via /Account/Transfer?Token=... which sets the real auth cookie.
+  let next: string | null = loc;
+  for (let hop = 0; next && hop < 5; hop++) {
+    const url = new URL(next, base() + "/");
+    const hr = await fetch(url, { redirect: "manual", headers: { "User-Agent": UA, Cookie: j.header() } });
+    j.absorb(hr);
+    const l = hr.headers.get("location");
+    next = hr.status >= 300 && hr.status < 400 && l ? l : null;
+    if (next && /Account\/Login|Error/i.test(next)) throw new Error("PSA login transfer was rejected");
+  }
+  lastLogin = `login ok; cookies: ${[...j.names()].join(",")}`;
   jar = j;
   loggedIn = true;
 }
@@ -104,7 +122,7 @@ async function request(path: string, init: { method: "GET" | "POST"; body?: stri
       loggedIn = false;
       return request(path, init, false);
     }
-    throw new Error("PSA session rejected - check credentials or refresh PSA_COOKIE");
+    throw new Error(`PSA session rejected (${r.status} -> ${r.headers.get("location")}); ${lastLogin}`);
   }
   if (!r.ok) throw new Error(`PSA ${path} -> ${r.status}`);
   return r;

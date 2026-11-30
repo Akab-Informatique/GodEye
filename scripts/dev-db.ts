@@ -10,6 +10,7 @@ const pg = new EmbeddedPostgres({
   password: "godeye",
   port: 5432,
   persistent: true,
+  initdbFlags: ["--encoding=UTF8", "--locale=C"],
 });
 
 async function main() {
