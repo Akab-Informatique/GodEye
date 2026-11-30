@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// A working site / branch. Everything operational can be scoped to a site.
+model Site {
+  id        String     @id @default(cuid())
+  code      String     @unique
+  name      String
+  users     UserSite[]
+  jobs      Job[]
+  records   PsaRecord[]
+  createdAt DateTime   @default(now())
+}
+
+model Role {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  description String?
+  system      Boolean      @default(false)
+  permissions Permission[]
+  users       User[]
+}
+
+// module + action grants, e.g. jobs:view, inventory:edit, admin:manage
+model Permission {
+  id     String @id @default(cuid())
+  roleId String
+  module String
+  action String
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, module, action])
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  name         String
+  passwordHash String
+  active       Boolean    @default(true)
+  roleId       String
+  role         Role       @relation(fields: [roleId], references: [id])
+  sites        UserSite[]
+  lastLoginAt  DateTime?
+  createdAt    DateTime   @default(now())
+}
+
+model UserSite {
+  userId String
+  siteId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  site   Site   @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  @@id([userId, siteId])
+}
+
+// Mirror of PSA jobs (typed columns for the list view, full payload in raw)
+model Job {
+  id          String   @id @default(cuid())
+  psaId       Int      @unique
+  siteId      String?
+  site        Site?    @relation(fields: [siteId], references: [id])
+  number      String
+  name        String
+  customer    String?
+  claimNumber String?
+  address     String?
+  state       String?
+  city        String?
+  manager     String?
+  createdPsa  DateTime?
+  status      String
+  raw         Json
+  detail      Json?
+  syncedAt    DateTime @default(now())
+
+  @@index([status])
+  @@index([number])
+}
+
+// Generic mirror for any other PSA entity (companies, contacts, products, equipment...)
+model PsaRecord {
+  id       String   @id @default(cuid())
+  entity   String
+  psaId    String
+  siteId   String?
+  site     Site?    @relation(fields: [siteId], references: [id])
+  data     Json
+  syncedAt DateTime @default(now())
+
+  @@unique([entity, psaId])
+  @@index([entity])
+}
+
+model SyncRun {
+  id         String    @id @default(cuid())
+  entity     String
+  status     String // running | ok | error
+  fetched    Int       @default(0)
+  message    String?
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+}
