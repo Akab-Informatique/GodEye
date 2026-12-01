@@ -82,8 +82,8 @@ async function login() {
   // PSA hands the session over via /Account/Transfer?Token=... which sets the real auth cookie.
   let next: string | null = loc;
   for (let hop = 0; next && hop < 5; hop++) {
-    const url = new URL(next, base() + "/");
-    const hr = await fetch(url, { redirect: "manual", headers: { "User-Agent": UA, Cookie: j.header() } });
+    const url: URL = new URL(next, base() + "/");
+    const hr: Response = await fetch(url, { redirect: "manual", headers: { "User-Agent": UA, Cookie: j.header() } });
     j.absorb(hr);
     const l = hr.headers.get("location");
     next = hr.status >= 300 && hr.status < 400 && l ? l : null;
@@ -124,8 +124,16 @@ async function request(path: string, init: { method: "GET" | "POST"; body?: stri
     }
     throw new Error(`PSA session rejected (${r.status} -> ${r.headers.get("location")}); ${lastLogin}`);
   }
-  if (!r.ok) throw new Error(`PSA ${path} -> ${r.status}`);
+  if (!r.ok) {
+    const body = (await r.text().catch(() => "")).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 200);
+    throw new Error(`PSA ${path} -> ${r.status}${body ? ": " + body : ""}`);
+  }
   return r;
+}
+
+/** Form POST returning the raw body (for JSON endpoints that are not DataTables lists). */
+export async function psaPost(path: string, data: Record<string, string>): Promise<string> {
+  return (await request(path, { method: "POST", body: form(data) })).text();
 }
 
 export async function psaGet(path: string): Promise<string> {
@@ -149,6 +157,19 @@ export async function psaList(
       iColumns: String(columns),
       iDisplayStart: String(start),
       iDisplayLength: String(pageSize),
+      // Some PSA lists 500 without sort info
+      iSortingCols: "1",
+      iSortCol_0: "0",
+      sSortDir_0: "asc",
+      sSearch: "",
+      ...Object.fromEntries(
+        Array.from({ length: columns }, (_, i) => [
+          [`mDataProp_${i}`, String(i)],
+          [`bSortable_${i}`, "true"],
+          [`bSearchable_${i}`, "true"],
+          [`sSearch_${i}`, ""],
+        ]).flat(),
+      ),
       ...extra,
     });
     const j = (await (await request(path, { method: "POST", body })).json()) as DataTable;

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "./db";
 import { requirePermission } from "./auth";
 import { MODULES } from "./modules";
-import { syncJobs } from "./psa/sync";
+import { syncJobs, syncJobDetail, startFullSync } from "./psa/sync";
 
 export async function saveUser(form: FormData) {
   await requirePermission("admin", "manage");
@@ -73,4 +73,21 @@ export async function runSync() {
   }
   revalidatePath("/sync");
   revalidatePath("/jobs");
+}
+
+export async function refreshJobDetail(jobId: string) {
+  await requirePermission("jobs", "view");
+  try {
+    await syncJobDetail(jobId);
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+  revalidatePath(`/jobs/${jobId}`);
+  return { error: null };
+}
+
+export async function runFullSyncNow() {
+  await requirePermission("sync", "manage");
+  startFullSync(100);
+  revalidatePath("/sync");
 }

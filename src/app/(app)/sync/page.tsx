@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { requirePermission, can } from "@/lib/auth";
-import { runSync } from "@/lib/actions-admin";
+import { runSync, runFullSyncNow } from "@/lib/actions-admin";
+import { isSyncRunning } from "@/lib/psa/sync";
 import PageHeader from "@/components/page-header";
 
 export default async function Sync() {
@@ -8,11 +9,18 @@ export default async function Sync() {
   const runs = await db.syncRun.findMany({ orderBy: { startedAt: "desc" }, take: 20 });
   return (
     <>
-      <PageHeader title="PSA Sync" sub="Pull data from steamatic.psarcweb.com into GodEye">
+      <PageHeader title="PSA Sync" sub={`Pull data from steamatic.psarcweb.com into GodEye. Auto-sync: ${Number(process.env.SYNC_INTERVAL_MINUTES) > 0 ? `every ${process.env.SYNC_INTERVAL_MINUTES} min` : "off"}`}>
         {can(user, "sync", "manage") && (
-          <form action={runSync}>
-            <button className="btn">Sync jobs now</button>
-          </form>
+          <div className="flex gap-2">
+            <form action={runSync}>
+              <button className="btn-ghost">Sync job list only</button>
+            </form>
+            <form action={runFullSyncNow}>
+              <button className="btn" disabled={isSyncRunning()}>
+                {isSyncRunning() ? "Sync running…" : "Sync list + job details"}
+              </button>
+            </form>
+          </div>
         )}
       </PageHeader>
       <div className="card overflow-x-auto">

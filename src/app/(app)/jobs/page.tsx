@@ -59,7 +59,8 @@ export default async function Jobs({ searchParams }: { searchParams: Promise<{ q
 
       <div className="space-y-2">
         {rows.map((j, i) => (
-          <div
+          <Link
+            href={`/jobs/${j.id}`}
             key={j.id}
             className="card fade-up group grid grid-cols-[1fr_auto] items-center gap-4 px-5 py-4 transition hover:border-brand/40 hover:bg-white/[.07] md:grid-cols-[1.1fr_1.4fr_1fr_auto_auto]"
             style={{ animationDelay: `${Math.min(i, 10) * 30}ms` }}
@@ -82,7 +83,7 @@ export default async function Jobs({ searchParams }: { searchParams: Promise<{ q
             </div>
             <span className={`justify-self-end rounded-full px-3 py-1 text-xs font-medium ring-1 ${pill(j.status)}`}>{j.status}</span>
             <ChevronRight size={16} className="hidden text-muted transition group-hover:translate-x-1 group-hover:text-ink md:block" />
-          </div>
+          </Link>
         ))}
         {rows.length === 0 && (
           <div className="card p-12 text-center text-sm text-muted">No jobs found. Run a PSA sync.</div>
