@@ -4,21 +4,30 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: godeye
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: godeye
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U godeye -d godeye"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   app:
     build: .
     restart: unless-stopped
-    depends_on: [db]
+    depends_on:
+      db:
+        condition: service_healthy
     env_file: .env
     environment:
       DATABASE_URL: postgresql://godeye:${POSTGRES_PASSWORD}@db:5432/godeye
-      COOKIE_SECURE: "true"
+      # "true" requires HTTPS in front (your reverse proxy). Use "false" to test over plain http.
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      PORT: "3005"
     ports:
-      - "3000:3000" # point Nginx Proxy Manager at this port
+      - "3005:3005" # point your own reverse proxy at this port
 
 volumes:
   pgdata:
